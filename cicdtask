@@ -1,0 +1,99 @@
+#1.Check the version of java
+Java -version 
+#I’m using 21 which is compactible with jenkins 
+#2.Run the below commands
+sudo wget -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/redhat/jenkins.repo
+sudo rpm --import https://pkg.jenkins.io/redhat/jenkins.io-2023.key
+sudo yum upgrade
+sudo yum install fontconfig java-21-openjdk
+sudo yum install jenkins
+
+#reference:https://www.jenkins.io/doc/book/installing/linux/#red-hat-centos
+
+
+#3.set the java homepath
+vi /etc/sysconfig/jenkins
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+
+#4. Start and enable the jenkins
+ systemctl enable jenkins
+ systemctl start jenkins
+ systemctl status jenkins.service
+#The status should be in the running mode.
+
+
+#note(check with the java version and permissions ) run this commands if the dir is not created and give the permissions.
+ mkdir -p /var/lib/jenkins /var/log/jenkins /var/cache/jenkins
+ chown -R jenkins:jenkins /var/lib/jenkins /var/log/jenkins /var/cache/jenkins
+ chmod -R 755 /var/lib/jenkins /var/log/
+#check the password
+cat /var/lib/jenkins/secrets/initialAdminPassword
+#With this password i set the password of jenkins.
+
+
+# Open the browser to see the jenkins port
+10.1.**.***:8080
+
+Username:lahari
+password:***
+
+
+#Created pipelines  after opening of web ui
+#go to the configure and provide the json format with the gitlink.
+pipeline {
+    agent any
+    stages {
+        stage ("git") {
+            steps {
+                git branch: 'main', url: 'githublink'
+            }
+        }
+    }
+}
+
+
+
+#For triggering i select Github hook trigger
+#After providing the payload url it was not picking because of it is private ip .
+#After  I installed the required  plugins from the jenkins.
+
+#Later I restarted the jenkins.
+ sudo systemctl restart jenkins
+  sudo systemctl status jenkins
+
+#After i ran these commands
+sudo dnf install -y nodejs git nginx
+nginx -v
+sudo systemctl enable --now nginx
+sudo systemctl status nginx
+
+#Later the ngrok picked the local host and I changed it with our ip.
+
+ ./ngrok http http://10.1.**>***:8080
+curl -I http://10.1.**.***:8080/github-webhook/
+And the port is listening 
+Later I checked for the logs of Jenkins those are not present.
+
+#Below are the commands I ran.
+tail -n 30 /var/log/jenkins/jenkins.log
+ cd /var/log/jenkins/
+ tail -f *
+find / -type f -name "jenkins.log" 2>/dev/null
+journalctl -u jenkins -n 100
+curl -I http://10.1.**.***:8080/github-webhook/
+curl -X POST http://10.1.**.**:8080/github-webhook/   -H "Content-Type: application/json"   -d '{"zen":"keep it logically awesome"}'
+ Forwarding  https://deflagrable-unrouged-michell.ngrok-free.dev -> http://10.1.****:8080
+./ngrok http 10.1.***:8080
+
+
+#After I provided the correct payload url the webhook is working fine.
+ curl https://deflagrable-unrouged-michell.ngrok-free.dev
+  cd /var/lib/ jenkins/
+  cd workspace/
+  cd cicdavinash/
+
+#After this I tested  it by adding some of the files in the from repositories. The changes  are automatically built and deployed to the server.
+
+
+
